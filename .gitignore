@@ -1,0 +1,54 @@
+# ============================================================
+# Apotek Arrahmanfarma — Root .gitignore
+# ============================================================
+
+# --- Environment & Secrets ---
+.env
+.env.local
+.env.*.local
+*.env
+!.env.example
+
+# --- Node / NestJS ---
+node_modules/
+dist/
+build/
+.pnpm-store/
+npm-debug.log*
+yarn-error.log
+pnpm-debug.log*
+.pnpm-debug.log*
+
+# --- Flutter ---
+**/flutter/ephemeral/
+**/.dart_tool/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/build/
+**/.packages
+**/pubspec.lock
+
+# --- Prisma ---
+backend/prisma/migrations/**/*.lock
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- IDE ---
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*.suo
+*.user
+
+# --- Logs ---
+*.log
+logs/
+
+# --- SQLite ---
+*.sqlite
+*.sqlite3
+*.db
