@@ -1,6 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { AppModule } from './app.module';
+import { createCorsOptions } from './cors.config';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -19,12 +20,7 @@ async function bootstrap() {
   );
 
   // CORS
-  const corsOrigins = (process.env.CORS_ORIGINS || 'http://localhost:3000').split(',');
-  app.enableCors({
-    origin: corsOrigins,
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    credentials: true,
-  });
+  app.enableCors(createCorsOptions(process.env.CORS_ORIGINS));
 
   const port = parseInt(process.env.PORT || '3000', 10);
   await app.listen(port);

@@ -119,6 +119,9 @@ flutter pub get
 
 # Jalankan di Windows
 flutter run -d windows
+
+# Jalankan versi Web dengan origin yang sudah diizinkan CORS
+flutter run -d chrome --web-port=5000
 ```
 
 ### 4. Flutter Mobile Setup
@@ -204,7 +207,7 @@ Lihat [`backend/.env.example`](./backend/.env.example) untuk daftar lengkap.
 | `PORT` | Port server | `3000` |
 | `API_PREFIX` | URL prefix | `api/v1` |
 | `DATABASE_URL` | PostgreSQL connection string | — |
-| `CORS_ORIGINS` | Allowed origins | `http://localhost:3000` |
+| `CORS_ORIGINS` | Daftar origin frontend yang diizinkan, dipisahkan koma | Lihat `backend/.env.example` |
 
 > ⚠️ **JANGAN PERNAH** commit file `.env` ke repository!
 

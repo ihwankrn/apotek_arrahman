@@ -2,11 +2,14 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import * as request from 'supertest';
 import { AppModule } from './../src/app.module';
+import { assertTestDatabaseTarget } from './assert-test-database';
 
 describe('AppController (e2e)', () => {
   let app: INestApplication;
 
   beforeEach(async () => {
+    assertTestDatabaseTarget();
+
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
@@ -22,9 +25,7 @@ describe('AppController (e2e)', () => {
   });
 
   it('/ (GET) — returns app info', () => {
-    return request(app.getHttpServer())
-      .get('/')
-      .expect(404); // root is NOT under prefix
+    return request(app.getHttpServer()).get('/').expect(404); // root is NOT under prefix
   });
 
   it('/api/v1/health/ping (GET) — returns ok', () => {

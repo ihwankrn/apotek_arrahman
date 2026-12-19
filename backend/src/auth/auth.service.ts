@@ -17,7 +17,8 @@ export class AuthService {
     });
 
     if (user && (await bcrypt.compare(password, user.password))) {
-      const { password, ...result } = user;
+      const { password: omittedPassword, ...result } = user;
+      void omittedPassword;
       return result;
     }
     return null;
@@ -34,7 +35,7 @@ export class AuthService {
     const token = this.jwt.sign(payload);
 
     // Create session
-    const session = await this.prisma.session.create({
+    await this.prisma.session.create({
       data: {
         userId: user.id,
         token,
