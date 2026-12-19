@@ -73,6 +73,12 @@ const appNavigationTree = <AppNavigationEntry>[
         icon: Icons.fact_check_rounded,
         description: 'Siapkan pencatatan dan pemeriksaan stok fisik.',
       ),
+      AppNavigationEntry(
+        label: 'Batch & Kedaluwarsa',
+        path: '/inventory/batches',
+        icon: Icons.event_note_rounded,
+        description: 'Pantau nomor batch dan peringatan tanggal kedaluwarsa.',
+      ),
     ],
   ),
   AppNavigationEntry(

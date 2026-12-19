@@ -10,6 +10,7 @@ import '../../features/sales/presentation/pos_page.dart';
 import '../../features/sales/presentation/sales_history_page.dart';
 import '../../features/sales/presentation/sales_report_page.dart';
 import '../../features/audit_logs/presentation/audit_logs_page.dart';
+import '../../features/batches/presentation/batches_page.dart';
 import '../../features/settings/presentation/settings_page.dart';
 import '../../features/users/presentation/users_page.dart';
 import '../../features/inventory/presentation/inventory_page.dart';
@@ -88,6 +89,13 @@ GoRouter createAppRouter({
                   return InventoryPage(
                     apiClient: apiClient,
                     canMutateStock: canMutateStock,
+                  );
+                }
+                if (entry.path == '/inventory/batches') {
+                  final role = authController.user?.role;
+                  return BatchesPage(
+                    apiClient: apiClient,
+                    canManage: role == 'OWNER' || role == 'MANAJEMEN_BARANG',
                   );
                 }
                 if (entry.path == '/purchases/new' ||

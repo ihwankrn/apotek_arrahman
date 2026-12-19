@@ -16,6 +16,7 @@ import { PurchasesModule } from './purchases/purchases.module';
 import { SalesModule } from './sales/sales.module';
 import { SettingsModule } from './settings/settings.module';
 import { UsersModule } from './users/users.module';
+import { BatchesModule } from './batches/batches.module';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { UsersModule } from './users/users.module';
     AuthModule,
     AuditModule,
     UsersModule,
+    BatchesModule,
     CategoriesModule,
     UnitsModule,
     SuppliersModule,
