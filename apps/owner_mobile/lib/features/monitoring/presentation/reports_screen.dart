@@ -36,7 +36,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
   Future<void> _refresh() async {
     final request = _loadReport();
-    setState(() => _report = request);
+    setState(() {
+      _report = request;
+    });
     await request;
   }
 
@@ -95,7 +97,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 if (snapshot.hasError) {
                   return AsyncStateView(
                     error: snapshot.error!,
-                    onRetry: () => setState(() => _report = _loadReport()),
+                    onRetry: () {
+                      setState(() {
+                        _report = _loadReport();
+                      });
+                    },
                   );
                 }
                 return _ReportContent(

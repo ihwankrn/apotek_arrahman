@@ -18,8 +18,13 @@ describe('SalesService', () => {
       findMany: jest.fn(),
       count: jest.fn(),
       create: jest.fn(),
+      update: jest.fn(),
       aggregate: jest.fn(),
       groupBy: jest.fn(),
+    },
+    appConfig: {
+      findUnique: jest.fn(),
+      create: jest.fn(),
     },
     saleItem: {
       groupBy: jest.fn(),
@@ -32,6 +37,7 @@ describe('SalesService', () => {
 
   const mockStockService = {
     runInTransactionWithRetry: jest.fn((cb) => cb(mockPrisma)),
+    stockInInTransaction: jest.fn(),
     stockOutInTransaction: jest.fn(),
   };
 
@@ -360,6 +366,85 @@ describe('SalesService', () => {
 
       expect(mockPrisma.sale.create).not.toHaveBeenCalled();
       expect(mockAudit.log).not.toHaveBeenCalled();
+    });
+
+    it('should return existing sale without duplicating stock deduction when Idempotency-Key matches', async () => {
+      const existingSale = { id: 'sale-existing', invoiceNumber: 'INV-EXIST' };
+      mockPrisma.appConfig.findUnique.mockResolvedValue({
+        key: 'idempotency:sale:key-123',
+        value: 'sale-existing',
+      });
+      mockPrisma.sale.findUnique.mockResolvedValue(existingSale);
+
+      const result = await service.create(
+        {
+          paymentMethod: PaymentMethod.CASH,
+          paidAmount: 10000,
+          items: [{ productId: 'prod-1', quantity: 1 }],
+        },
+        'cashier-1',
+        '127.0.0.1',
+        'key-123',
+      );
+
+      expect(result).toEqual(existingSale);
+      expect(mockStockService.stockOutInTransaction).not.toHaveBeenCalled();
+      expect(mockPrisma.sale.create).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('voidSale', () => {
+    it('should void a COMPLETED sale, restore stock atomically, and audit', async () => {
+      const completedSale = {
+        id: 'sale-1',
+        invoiceNumber: 'INV-2026-001',
+        status: SaleStatus.COMPLETED,
+        notes: 'Catatan awal',
+        items: [
+          { productId: 'prod-1', quantity: 2 },
+          { productId: 'prod-2', quantity: 1 },
+        ],
+      };
+      const cancelledSale = {
+        ...completedSale,
+        status: SaleStatus.CANCELLED,
+        notes: 'Catatan awal\n[VOID] Salah input',
+      };
+      mockPrisma.sale.findUnique.mockResolvedValue(completedSale);
+      mockStockService.stockInInTransaction.mockResolvedValue({ id: 'mov-in' });
+      mockPrisma.sale.update.mockResolvedValue(cancelledSale);
+
+      const result = await service.voidSale('sale-1', 'Salah input', 'owner-1', '127.0.0.1');
+
+      expect(result.status).toBe(SaleStatus.CANCELLED);
+      expect(mockStockService.stockInInTransaction).toHaveBeenCalledTimes(2);
+      expect(mockAudit.log).toHaveBeenCalledWith(
+        'owner-1',
+        'VOID_SALE',
+        'Sale',
+        'sale-1',
+        { status: SaleStatus.COMPLETED, notes: 'Catatan awal' },
+        {
+          status: SaleStatus.CANCELLED,
+          notes: 'Catatan awal\n[VOID] Salah input',
+          reason: 'Salah input',
+        },
+        '127.0.0.1',
+      );
+    });
+
+    it('should reject voiding an already CANCELLED sale', async () => {
+      mockPrisma.sale.findUnique.mockResolvedValue({
+        id: 'sale-1',
+        invoiceNumber: 'INV-2026-001',
+        status: SaleStatus.CANCELLED,
+        items: [],
+      });
+
+      await expect(service.voidSale('sale-1', 'Dup', 'owner-1')).rejects.toThrow(
+        BadRequestException,
+      );
+      expect(mockStockService.stockInInTransaction).not.toHaveBeenCalled();
     });
   });
 

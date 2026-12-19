@@ -70,6 +70,31 @@ class _PosPageState extends State<PosPage> {
     );
   }
 
+  Future<void> _onSearchSubmitted(String value) async {
+    final query = value.trim();
+    if (query.isEmpty) return;
+    _searchTimer?.cancel();
+    await _controller.fetchProducts(search: query);
+    if (!mounted) return;
+    final lower = query.toLowerCase();
+    Product? exactMatch;
+    for (final product in _controller.products) {
+      final code = product.productCode.trim().toLowerCase();
+      final barcodeMatches = product.barcodes.any(
+        (item) => item.barcode.trim().toLowerCase() == lower,
+      );
+      if (barcodeMatches || code == lower) {
+        exactMatch = product;
+        break;
+      }
+    }
+    if (exactMatch != null) {
+      _onAddToCart(exactMatch);
+      _searchController.clear();
+      unawaited(_controller.fetchProducts(search: ''));
+    }
+  }
+
   void _onAddToCart(Product product) {
     final error = _controller.addToCart(product);
     if (error != null && mounted) {
@@ -189,6 +214,7 @@ class _PosPageState extends State<PosPage> {
             searchController: _searchController,
             currency: _currency,
             onSearchChanged: _onSearchChanged,
+            onSearchSubmitted: (value) => unawaited(_onSearchSubmitted(value)),
             onRefresh: () => unawaited(
               _controller.fetchProducts(search: _searchController.text),
             ),
@@ -287,6 +313,7 @@ class _ProductCatalogPanel extends StatelessWidget {
     required this.searchController,
     required this.currency,
     required this.onSearchChanged,
+    required this.onSearchSubmitted,
     required this.onRefresh,
     required this.onAddToCart,
   });
@@ -295,6 +322,7 @@ class _ProductCatalogPanel extends StatelessWidget {
   final TextEditingController searchController;
   final NumberFormat currency;
   final ValueChanged<String> onSearchChanged;
+  final ValueChanged<String> onSearchSubmitted;
   final VoidCallback onRefresh;
   final ValueChanged<Product> onAddToCart;
 
@@ -316,6 +344,7 @@ class _ProductCatalogPanel extends StatelessWidget {
                 child: TextField(
                   controller: searchController,
                   onChanged: onSearchChanged,
+                  onSubmitted: onSearchSubmitted,
                   decoration: const InputDecoration(
                     hintText:
                         'Cari produk berdasarkan nama, kode, atau barcode',

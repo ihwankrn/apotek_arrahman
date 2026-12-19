@@ -97,6 +97,26 @@ class SaleRepository {
     }
   }
 
+  Future<Sale> voidSale({required String id, String? reason}) async {
+    final trimmedReason = reason?.trim();
+    final response = await _apiClient.post(
+      '/sales/$id/void',
+      body: {
+        if (trimmedReason != null && trimmedReason.isNotEmpty)
+          'reason': trimmedReason,
+      },
+    );
+    try {
+      return Sale.fromJson(response);
+    } on FormatException catch (error) {
+      throw ApiException(
+        kind: ApiExceptionKind.invalidResponse,
+        message: 'Respons pembatalan transaksi tidak valid.',
+        cause: error,
+      );
+    }
+  }
+
   Future<SalesReportSummary> fetchReportSummary({
     DateTime? startDate,
     DateTime? endDate,

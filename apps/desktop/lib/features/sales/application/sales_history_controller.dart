@@ -90,4 +90,17 @@ class SalesHistoryController extends ChangeNotifier {
       return null;
     }
   }
+
+  Future<Sale?> voidSale({required String id, String? reason}) async {
+    _errorMessage = null;
+    try {
+      final updated = await _repository.voidSale(id: id, reason: reason);
+      await fetch();
+      return updated;
+    } on ApiException catch (error) {
+      _errorMessage = error.message;
+      notifyListeners();
+      return null;
+    }
+  }
 }

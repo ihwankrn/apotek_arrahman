@@ -15,6 +15,7 @@ Future<void> showSaleDetailDialog({
   required SalesHistoryController controller,
   ReceiptPdfService? pdfService,
   ApiClient? apiClient,
+  bool canVoid = false,
 }) {
   return showDialog<void>(
     context: context,
@@ -23,6 +24,7 @@ Future<void> showSaleDetailDialog({
       controller: controller,
       pdfService: pdfService,
       apiClient: apiClient,
+      canVoid: canVoid,
     ),
   );
 }
@@ -33,6 +35,7 @@ class SaleDetailDialog extends StatefulWidget {
     required this.controller,
     this.pdfService,
     this.apiClient,
+    this.canVoid = false,
     super.key,
   });
 
@@ -40,6 +43,7 @@ class SaleDetailDialog extends StatefulWidget {
   final SalesHistoryController controller;
   final ReceiptPdfService? pdfService;
   final ApiClient? apiClient;
+  final bool canVoid;
 
   @override
   State<SaleDetailDialog> createState() => _SaleDetailDialogState();
@@ -48,7 +52,74 @@ class SaleDetailDialog extends StatefulWidget {
 class _SaleDetailDialogState extends State<SaleDetailDialog> {
   Sale? _sale;
   bool _isLoading = true;
+  bool _isVoiding = false;
   String? _errorMessage;
+
+  Future<void> _confirmVoid(Sale sale) async {
+    final reasonController = TextEditingController();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Batalkan Transaksi ${sale.invoiceNumber}?'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text(
+              'Status transaksi akan diubah menjadi CANCELLED dan seluruh stok produk akan dikembalikan otomatis melalui Stock Engine.',
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: reasonController,
+              decoration: const InputDecoration(
+                labelText: 'Alasan Pembatalan (opsional)',
+                hintText: 'Contoh: Salah input jumlah obat',
+              ),
+              maxLines: 2,
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Ya, Batalkan'),
+          ),
+        ],
+      ),
+    );
+    final reason = reasonController.text;
+    reasonController.dispose();
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _isVoiding = true);
+    final updated = await widget.controller.voidSale(
+      id: sale.id,
+      reason: reason,
+    );
+    if (!mounted) return;
+    setState(() {
+      _isVoiding = false;
+      if (updated != null) _sale = updated;
+    });
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          backgroundColor: updated != null ? AppColors.success : AppColors.error,
+          content: Text(
+            updated != null
+                ? 'Transaksi ${sale.invoiceNumber} dibatalkan dan stok dikembalikan.'
+                : (widget.controller.errorMessage ?? 'Gagal membatalkan transaksi.'),
+          ),
+        ),
+      );
+  }
 
   @override
   void initState() {
@@ -263,7 +334,18 @@ class _SaleDetailDialogState extends State<SaleDetailDialog> {
         Wrap(
           alignment: WrapAlignment.end,
           spacing: 10,
+          runSpacing: 8,
           children: [
+            if (widget.canVoid && sale.status == SaleStatus.completed)
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.error,
+                  side: const BorderSide(color: AppColors.error),
+                ),
+                onPressed: _isVoiding ? null : () => unawaited(_confirmVoid(sale)),
+                icon: const Icon(Icons.cancel_outlined, size: 17),
+                label: Text(_isVoiding ? 'Membatalkan...' : 'Batalkan (Void)'),
+              ),
             OutlinedButton.icon(
               onPressed: () => showReceiptPreviewDialog(
                 context: context,

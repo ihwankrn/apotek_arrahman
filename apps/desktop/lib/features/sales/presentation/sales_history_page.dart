@@ -12,9 +12,14 @@ import '../models/sale.dart';
 import 'sale_detail_dialog.dart';
 
 class SalesHistoryPage extends StatefulWidget {
-  const SalesHistoryPage({required this.apiClient, super.key});
+  const SalesHistoryPage({
+    required this.apiClient,
+    this.canVoid = false,
+    super.key,
+  });
 
   final ApiClient apiClient;
+  final bool canVoid;
 
   @override
   State<SalesHistoryPage> createState() => _SalesHistoryPageState();
@@ -357,6 +362,7 @@ class _SalesHistoryPageState extends State<SalesHistoryPage> {
                           saleId: sale.id,
                           controller: _controller,
                           apiClient: widget.apiClient,
+                          canVoid: widget.canVoid,
                         ),
                       ),
                     ),

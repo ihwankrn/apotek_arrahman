@@ -1,8 +1,18 @@
-import { Body, Controller, Get, Param, Post, Query, Request, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Headers,
+  Param,
+  Post,
+  Query,
+  Request,
+  UseGuards,
+} from '@nestjs/common';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RoleGuard } from '../auth/guards/role.guard';
-import { CreateSaleDto } from './dto/sale.dto';
+import { CreateSaleDto, VoidSaleDto } from './dto/sale.dto';
 import { SalesService } from './sales.service';
 
 @Controller('sales')
@@ -12,8 +22,18 @@ export class SalesController {
 
   @Post()
   @Roles('OWNER', 'PEGAWAI')
-  create(@Body() dto: CreateSaleDto, @Request() req) {
-    return this.service.create(dto, req.user.id, req.ip);
+  create(
+    @Body() dto: CreateSaleDto,
+    @Request() req,
+    @Headers('idempotency-key') idempotencyKey?: string,
+  ) {
+    return this.service.create(dto, req.user.id, req.ip, idempotencyKey);
+  }
+
+  @Post(':id/void')
+  @Roles('OWNER')
+  voidSale(@Param('id') id: string, @Body() dto: VoidSaleDto, @Request() req) {
+    return this.service.voidSale(id, dto.reason, req.user.id, req.ip);
   }
 
   @Get()

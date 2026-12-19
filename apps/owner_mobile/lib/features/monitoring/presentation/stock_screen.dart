@@ -38,14 +38,18 @@ class _StockScreenState extends State<StockScreen> {
     _searchTimer?.cancel();
     _searchTimer = Timer(const Duration(milliseconds: 350), () {
       if (mounted) {
-        setState(() => _products = widget.repository.products(search: value));
+        setState(() {
+          _products = widget.repository.products(search: value);
+        });
       }
     });
   }
 
   Future<void> _refresh() async {
     final request = widget.repository.products(search: _searchController.text);
-    setState(() => _products = request);
+    setState(() {
+      _products = request;
+    });
     await request;
   }
 
@@ -60,7 +64,7 @@ class _StockScreenState extends State<StockScreen> {
                   controller: _searchController,
                   onChanged: _search,
                   decoration: InputDecoration(
-                    hintText: 'Cari nama atau kode produk',
+                    hintText: 'Cari nama, kode, atau barcode produk',
                     prefixIcon: const Icon(Icons.search),
                     suffixIcon: IconButton(
                       tooltip: 'Hapus pencarian',
@@ -97,11 +101,13 @@ class _StockScreenState extends State<StockScreen> {
                 if (snapshot.hasError) {
                   return AsyncStateView(
                     error: snapshot.error!,
-                    onRetry: () => setState(
-                      () => _products = widget.repository.products(
-                        search: _searchController.text,
-                      ),
-                    ),
+                    onRetry: () {
+                      setState(() {
+                        _products = widget.repository.products(
+                          search: _searchController.text,
+                        );
+                      });
+                    },
                   );
                 }
                 final all = snapshot.data!;

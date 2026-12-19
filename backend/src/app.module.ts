@@ -15,6 +15,7 @@ import { StockModule } from './stock/stock.module';
 import { PurchasesModule } from './purchases/purchases.module';
 import { SalesModule } from './sales/sales.module';
 import { SettingsModule } from './settings/settings.module';
+import { UsersModule } from './users/users.module';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { SettingsModule } from './settings/settings.module';
     PrismaModule,
     AuthModule,
     AuditModule,
+    UsersModule,
     CategoriesModule,
     UnitsModule,
     SuppliersModule,

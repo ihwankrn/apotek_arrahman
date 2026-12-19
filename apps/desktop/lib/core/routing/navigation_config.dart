@@ -118,6 +118,18 @@ const appNavigationTree = <AppNavigationEntry>[
     description: 'Ringkasan laporan operasional apotek.',
   ),
   AppNavigationEntry(
+    label: 'Pengguna',
+    path: '/users',
+    icon: Icons.manage_accounts_rounded,
+    description: 'Kelola akun pengguna, role, dan status akses.',
+  ),
+  AppNavigationEntry(
+    label: 'Audit Log',
+    path: '/audit-logs',
+    icon: Icons.fact_check_outlined,
+    description: 'Tinjau riwayat aktivitas penting sistem.',
+  ),
+  AppNavigationEntry(
     label: 'Pengaturan',
     path: '/settings',
     icon: Icons.settings_rounded,

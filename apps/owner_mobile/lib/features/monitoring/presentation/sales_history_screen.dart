@@ -55,7 +55,9 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
 
   Future<void> _refresh() async {
     final request = _load();
-    setState(() => _sales = request);
+    setState(() {
+      _sales = request;
+    });
     await request;
   }
 
@@ -99,7 +101,11 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
                 if (snapshot.hasError) {
                   return AsyncStateView(
                     error: snapshot.error!,
-                    onRetry: () => setState(() => _sales = _load()),
+                    onRetry: () {
+                      setState(() {
+                        _sales = _load();
+                      });
+                    },
                   );
                 }
                 final page = snapshot.data!;

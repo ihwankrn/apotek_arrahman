@@ -16,7 +16,7 @@ export class AuthService {
       include: { role: { include: { permissions: true } } },
     });
 
-    if (user && (await bcrypt.compare(password, user.password))) {
+    if (user && user.isActive && (await bcrypt.compare(password, user.password))) {
       const { password: omittedPassword, ...result } = user;
       void omittedPassword;
       return result;

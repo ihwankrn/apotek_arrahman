@@ -50,3 +50,9 @@ export class CreateSaleDto {
   @Type(() => CreateSaleItemDto)
   items: CreateSaleItemDto[];
 }
+
+export class VoidSaleDto {
+  @IsString()
+  @IsOptional()
+  reason?: string;
+}

@@ -38,9 +38,29 @@ export class SalesService {
     private stockService: StockService,
   ) {}
 
-  async create(dto: CreateSaleDto, userId: string, ip?: string) {
+  async create(dto: CreateSaleDto, userId: string, ip?: string, idempotencyKey?: string) {
     if (!dto.items || dto.items.length === 0) {
       throw new BadRequestException('Sale must contain at least one item');
+    }
+
+    const normalizedIdempotencyKey = idempotencyKey?.trim() || undefined;
+    const idempotencyConfigKey = normalizedIdempotencyKey
+      ? `idempotency:sale:${normalizedIdempotencyKey}`
+      : undefined;
+
+    if (idempotencyConfigKey) {
+      const existingKey = await this.prisma.appConfig.findUnique({
+        where: { key: idempotencyConfigKey },
+      });
+      if (existingKey) {
+        const existingSale = await this.prisma.sale.findUnique({
+          where: { id: existingKey.value },
+          include: SALE_INCLUDE,
+        });
+        if (existingSale) {
+          return existingSale;
+        }
+      }
     }
 
     const seenProductIds = new Set<string>();
@@ -134,7 +154,7 @@ export class SalesService {
           );
         }
 
-        return tx.sale.create({
+        const createdSale = await tx.sale.create({
           data: {
             invoiceNumber,
             totalAmount: Number((totalCents / 100).toFixed(2)),
@@ -151,8 +171,33 @@ export class SalesService {
           },
           include: SALE_INCLUDE,
         });
+
+        if (idempotencyConfigKey) {
+          await tx.appConfig.create({
+            data: {
+              key: idempotencyConfigKey,
+              value: createdSale.id,
+            },
+          });
+        }
+
+        return createdSale;
       });
     } catch (error) {
+      if (idempotencyConfigKey && this.isUniqueConstraintError(error)) {
+        const existingKey = await this.prisma.appConfig.findUnique({
+          where: { key: idempotencyConfigKey },
+        });
+        if (existingKey) {
+          const existingSale = await this.prisma.sale.findUnique({
+            where: { id: existingKey.value },
+            include: SALE_INCLUDE,
+          });
+          if (existingSale) {
+            return existingSale;
+          }
+        }
+      }
       if (this.isUniqueConstraintError(error)) {
         throw new ConflictException(`Invoice number already exists: ${invoiceNumber}`);
       }
@@ -162,6 +207,66 @@ export class SalesService {
     await this.audit.log(userId, 'CREATE_SALE', 'Sale', created.id, null, created, ip);
 
     return created;
+  }
+
+  async voidSale(id: string, reason: string | undefined, userId: string, ip?: string) {
+    const cleanReason = reason?.trim() || 'Pembatalan transaksi oleh Owner';
+
+    const { previous, updated } = await this.stockService.runInTransactionWithRetry(async (tx) => {
+      const existing = await tx.sale.findUnique({
+        where: { id },
+        include: SALE_INCLUDE,
+      });
+
+      if (!existing) {
+        throw new NotFoundException(`Sale not found: ${id}`);
+      }
+
+      if (existing.status !== SaleStatus.COMPLETED) {
+        throw new BadRequestException(
+          `Transaksi dengan status ${existing.status} tidak dapat dibatalkan.`,
+        );
+      }
+
+      for (const item of existing.items) {
+        await this.stockService.stockInInTransaction(
+          tx,
+          {
+            productId: item.productId,
+            quantity: item.quantity,
+            reason: `Pembatalan penjualan (${existing.invoiceNumber}): ${cleanReason}`,
+            reference: existing.invoiceNumber,
+          },
+          userId,
+        );
+      }
+
+      const voidNote = `[VOID] ${cleanReason}`;
+      const nextNotes = existing.notes ? `${existing.notes}\n${voidNote}` : voidNote;
+
+      const updatedSale = await tx.sale.update({
+        where: { id },
+        data: {
+          status: SaleStatus.CANCELLED,
+          notes: nextNotes,
+        },
+        include: SALE_INCLUDE,
+      });
+
+      return { previous: existing, updated: updatedSale };
+    });
+
+    await this.audit.log(
+      userId,
+      'VOID_SALE',
+      'Sale',
+      id,
+      { status: previous.status, notes: previous.notes },
+      { status: updated.status, notes: updated.notes, reason: cleanReason },
+      ip,
+    );
+
+    return updated;
   }
 
   async findAll(

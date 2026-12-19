@@ -9,7 +9,9 @@ import '../../features/purchases/presentation/purchase_page.dart';
 import '../../features/sales/presentation/pos_page.dart';
 import '../../features/sales/presentation/sales_history_page.dart';
 import '../../features/sales/presentation/sales_report_page.dart';
+import '../../features/audit_logs/presentation/audit_logs_page.dart';
 import '../../features/settings/presentation/settings_page.dart';
+import '../../features/users/presentation/users_page.dart';
 import '../../features/inventory/presentation/inventory_page.dart';
 import '../../features/placeholder/placeholder_page.dart';
 import '../../features/categories/presentation/category_page.dart';
@@ -108,13 +110,30 @@ GoRouter createAppRouter({
                   );
                 }
                 if (entry.path == '/sales/transactions') {
-                  return SalesHistoryPage(apiClient: apiClient);
+                  return SalesHistoryPage(
+                    apiClient: apiClient,
+                    canVoid: authController.user?.role == 'OWNER',
+                  );
                 }
                 if (entry.path == '/reports') {
                   final canViewReports = authController.user?.role == 'OWNER';
                   return SalesReportPage(
                     apiClient: apiClient,
                     canViewReports: canViewReports,
+                  );
+                }
+                if (entry.path == '/users') {
+                  final user = authController.user;
+                  return UsersPage(
+                    apiClient: apiClient,
+                    currentUserId: user?.id ?? '',
+                    canManage: user?.role == 'OWNER',
+                  );
+                }
+                if (entry.path == '/audit-logs') {
+                  return AuditLogsPage(
+                    apiClient: apiClient,
+                    canView: authController.user?.role == 'OWNER',
                   );
                 }
                 if (entry.path == '/settings') {

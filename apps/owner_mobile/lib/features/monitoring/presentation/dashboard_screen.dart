@@ -24,7 +24,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Future<void> _refresh() async {
     final request = widget.repository.dashboard(DateTime.now());
-    setState(() => _dashboard = request);
+    setState(() {
+      _dashboard = request;
+    });
     await request;
   }
 
@@ -39,9 +41,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
         if (snapshot.hasError) {
           return AsyncStateView(
             error: snapshot.error!,
-            onRetry: () => setState(
-              () => _dashboard = widget.repository.dashboard(DateTime.now()),
-            ),
+            onRetry: () {
+              setState(() {
+                _dashboard = widget.repository.dashboard(DateTime.now());
+              });
+            },
           );
         }
 

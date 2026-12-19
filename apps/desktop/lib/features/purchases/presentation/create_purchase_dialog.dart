@@ -66,8 +66,11 @@ class _CreatePurchaseDialogState extends State<CreatePurchaseDialog> {
   @override
   void initState() {
     super.initState();
-    unawaited(widget.controller.loadSuppliers());
-    unawaited(_searchProducts(''));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(widget.controller.loadSuppliers());
+      unawaited(_searchProducts(''));
+    });
   }
 
   @override
