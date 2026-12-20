@@ -1,0 +1,44 @@
+# ============================================================
+# Apotek Arrahmanfarma — Production Docker Compose
+# Usage:
+#   1. Copy backend/.env.production.example -> backend/.env
+#   2. Fill in strong DB password, JWT_SECRET (>=32 chars), and CORS_ORIGINS
+#   3. Run: docker compose -f docker-compose.prod.yml up -d --build
+# ============================================================
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: apotek_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-apotek_arrahmanfarma}
+      POSTGRES_USER: ${POSTGRES_USER:-apotek_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-apotek_user} -d ${POSTGRES_DB:-apotek_arrahmanfarma}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: apotek_backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - ./backend/.env
+    environment:
+      NODE_ENV: production
+    ports:
+      # Bind to localhost so only Nginx/reverse proxy handles public HTTPS traffic
+      - "127.0.0.1:3000:3000"
+
+volumes:
+  postgres_data:

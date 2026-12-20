@@ -20,7 +20,7 @@ async function bootstrap() {
   );
 
   // CORS
-  app.enableCors(createCorsOptions(process.env.CORS_ORIGINS));
+  app.enableCors(createCorsOptions(process.env.CORS_ORIGINS, process.env.NODE_ENV));
 
   const port = parseInt(process.env.PORT || '3000', 10);
   await app.listen(port);

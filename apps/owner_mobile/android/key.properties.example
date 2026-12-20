@@ -1,0 +1,12 @@
+# ============================================================
+# Apotek Arrahmanfarma Owner Mobile — Release Signing Template
+# Copy this file to: apps/owner_mobile/android/key.properties
+# NEVER commit key.properties or *.jks/*.keystore files!
+#
+# Generate a release keystore with:
+#   keytool -genkey -v -keystore upload-keystore.jks -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+# ============================================================
+storePassword=REPLACE_WITH_STORE_PASSWORD
+keyPassword=REPLACE_WITH_KEY_PASSWORD
+keyAlias=upload
+storeFile=C:/path/to/upload-keystore.jks

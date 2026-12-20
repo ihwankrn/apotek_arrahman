@@ -32,10 +32,15 @@ describe('createCorsOptions', () => {
   });
 
   it('uses explicit local Flutter Web origins when no list is configured', async () => {
-    const options = createCorsOptions('');
+    const options = createCorsOptions('', 'development');
 
     await expect(isOriginAllowed(options, 'http://localhost:5000')).resolves.toBe(true);
     await expect(isOriginAllowed(options, 'http://127.0.0.1:5000')).resolves.toBe(true);
     await expect(isOriginAllowed(options, 'http://localhost:56281')).resolves.toBe(false);
+  });
+
+  it('throws when CORS_ORIGINS is empty in production', () => {
+    expect(() => createCorsOptions('', 'production')).toThrow(/CORS_ORIGINS/i);
+    expect(() => createCorsOptions(undefined, 'production')).toThrow(/CORS_ORIGINS/i);
   });
 });
