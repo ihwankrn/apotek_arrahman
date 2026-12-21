@@ -57,40 +57,110 @@ class _StockScreenState extends State<StockScreen> {
   Widget build(BuildContext context) => Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: Column(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+            child: Row(
               children: [
-                TextField(
-                  controller: _searchController,
-                  onChanged: _search,
-                  decoration: InputDecoration(
-                    hintText: 'Cari nama, kode, atau barcode produk',
-                    prefixIcon: const Icon(Icons.search),
-                    suffixIcon: IconButton(
-                      tooltip: 'Hapus pencarian',
-                      onPressed: () {
-                        _searchController.clear();
-                        _search('');
-                      },
-                      icon: const Icon(Icons.clear),
+                Expanded(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: OwnerColors.border),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x0A0E56C6),
+                          blurRadius: 10,
+                          offset: Offset(0, 3),
+                        ),
+                      ],
                     ),
-                    border: const OutlineInputBorder(),
+                    child: TextField(
+                      controller: _searchController,
+                      onChanged: _search,
+                      decoration: InputDecoration(
+                        hintText: 'Cari nama, kode, atau barcode produk',
+                        hintStyle: const TextStyle(
+                          fontSize: 13,
+                          color: OwnerColors.textMuted,
+                        ),
+                        prefixIcon: const Icon(
+                          Icons.search_rounded,
+                          color: OwnerColors.blue,
+                        ),
+                        suffixIcon: IconButton(
+                          tooltip: 'Hapus pencarian',
+                          onPressed: () {
+                            _searchController.clear();
+                            _search('');
+                          },
+                          icon: const Icon(
+                            Icons.clear_rounded,
+                            color: OwnerColors.textMuted,
+                          ),
+                        ),
+                        border: InputBorder.none,
+                        contentPadding:
+                            const EdgeInsets.symmetric(vertical: 14),
+                      ),
+                    ),
                   ),
                 ),
-                const SizedBox(height: 8),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: FilterChip(
-                    label: const Text('Hampir habis'),
-                    selected: _lowStockOnly,
-                    onSelected: (value) =>
-                        setState(() => _lowStockOnly = value),
-                    avatar: const Icon(Icons.warning_amber_outlined, size: 18),
+                const SizedBox(width: 10),
+                InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: () {
+                    setState(() {
+                      _lowStockOnly = !_lowStockOnly;
+                    });
+                  },
+                  child: Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: _lowStockOnly
+                          ? OwnerColors.amber
+                          : OwnerColors.blueSoft,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: _lowStockOnly
+                            ? OwnerColors.amber
+                            : OwnerColors.border,
+                      ),
+                    ),
+                    child: Icon(
+                      Icons.filter_alt_rounded,
+                      color: _lowStockOnly ? Colors.white : OwnerColors.blue,
+                    ),
                   ),
                 ),
               ],
             ),
           ),
+          if (_lowStockOnly)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: OwnerColors.amberSoft,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: const Text(
+                    'Menampilkan stok menipis & habis saja',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: OwnerColors.amber,
+                    ),
+                  ),
+                ),
+              ),
+            ),
           Expanded(
             child: FutureBuilder<List<OwnerProduct>>(
               future: _products,
@@ -124,13 +194,14 @@ class _StockScreenState extends State<StockScreen> {
                   );
                 }
                 return RefreshIndicator(
+                  color: OwnerColors.blue,
                   onRefresh: _refresh,
                   child: ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
                     itemCount: products.length,
-                    separatorBuilder: (_, __) => const Divider(height: 1),
-                    itemBuilder: (context, index) => ProductTile(
-                      product: products[index],
+                    separatorBuilder: (_, __) => const SizedBox(height: 10),
+                    itemBuilder: (context, index) => OwnerCard(
+                      child: ProductTile(product: products[index]),
                     ),
                   ),
                 );

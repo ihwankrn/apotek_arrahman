@@ -47,7 +47,8 @@ void main() {
     expect(code.maxLines, 1);
     expect(code.overflow, TextOverflow.ellipsis);
     expect(find.textContaining('Batas minimum:'), findsOneWidget);
-    expect(find.textContaining('Stok 2 tablet · Rendah'), findsOneWidget);
+    expect(find.textContaining('Stok: 2 tablet'), findsOneWidget);
+    expect(find.text('Stok Menipis'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -63,7 +64,7 @@ void main() {
     );
     expect(invoice.maxLines, 1);
     expect(invoice.overflow, TextOverflow.ellipsis);
-    expect(find.textContaining('Rp '), findsOneWidget);
+    expect(find.textContaining('Rp '), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 

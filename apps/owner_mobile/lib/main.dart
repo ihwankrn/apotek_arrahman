@@ -82,15 +82,29 @@ class _ApotekOwnerAppState extends State<ApotekOwnerApp> {
   }
 
   ThemeData _buildTheme() {
-    const primary = Color(0xFF1565C0);
+    const primary = Color(0xFF0E56C6);
     return ThemeData(
       useMaterial3: true,
       colorScheme: ColorScheme.fromSeed(
         seedColor: primary,
-        secondary: const Color(0xFF00897B),
+        primary: primary,
+        secondary: const Color(0xFF10B981),
+        surface: Colors.white,
       ),
-      scaffoldBackgroundColor: const Color(0xFFF5F7FA),
-      fontFamily: 'Inter',
+      scaffoldBackgroundColor: const Color(0xFFF3F6FC),
+      cardTheme: CardThemeData(
+        color: Colors.white,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+        ),
+      ),
+      dividerTheme: const DividerThemeData(
+        color: Color(0xFFEBF0F7),
+        thickness: 1,
+        space: 1,
+      ),
     );
   }
 }
