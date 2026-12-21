@@ -10,6 +10,10 @@ import { PrismaService } from '../prisma/prisma.service';
 import { AdjustStockDto, StockInDto, StockOutDto } from './dto/stock.dto';
 
 const MAX_CONCURRENCY_RETRIES = 3;
+const TRANSACTION_OPTIONS = {
+  maxWait: 10000,
+  timeout: 25000,
+} as const;
 
 const MOVEMENT_INCLUDE = {
   product: {
@@ -112,7 +116,7 @@ export class StockService {
           },
           include: MOVEMENT_INCLUDE,
         });
-      }),
+      }, TRANSACTION_OPTIONS),
     );
 
     await this.audit.log(
@@ -198,7 +202,7 @@ export class StockService {
           },
           include: MOVEMENT_INCLUDE,
         });
-      });
+      }, TRANSACTION_OPTIONS);
 
       if (movement) {
         movements.push(movement);
@@ -252,12 +256,15 @@ export class StockService {
   async runInTransactionWithRetry<T>(
     operation: (tx: Prisma.TransactionClient) => Promise<T>,
   ): Promise<T> {
-    return this.runWithRetry(() => this.prisma.$transaction(operation));
+    return this.runWithRetry(() => this.prisma.$transaction(operation, TRANSACTION_OPTIONS));
   }
 
   private async applyDelta(operation: StockDeltaOperation) {
     const movement = await this.runWithRetry(() =>
-      this.prisma.$transaction((tx) => this.applyDeltaInTransaction(tx, operation)),
+      this.prisma.$transaction(
+        (tx) => this.applyDeltaInTransaction(tx, operation),
+        TRANSACTION_OPTIONS,
+      ),
     );
 
     await this.audit.log(

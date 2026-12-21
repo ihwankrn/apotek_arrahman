@@ -9,8 +9,8 @@ class ApiConfig {
 
   ApiConfig({
     required String baseUrl,
-    this.connectionTimeout = const Duration(seconds: 5),
-    this.receiveTimeout = const Duration(seconds: 15),
+    this.connectionTimeout = const Duration(seconds: 15),
+    this.receiveTimeout = const Duration(seconds: 35),
   }) : baseUrl = _normalizeBaseUrl(baseUrl) {
     if (connectionTimeout <= Duration.zero) {
       throw ArgumentError.value(connectionTimeout, 'connectionTimeout');

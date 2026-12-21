@@ -25,7 +25,7 @@ class ApiClient {
     required AccessTokenProvider accessTokenProvider,
     http.Client? client,
     this.onUnauthorized,
-    this.timeout = const Duration(seconds: 15),
+    this.timeout = const Duration(seconds: 35),
   })  : _baseUrl = baseUrl.replaceFirst(RegExp(r'/+$'), ''),
         _accessTokenProvider = accessTokenProvider,
         _client = client ?? http.Client(),

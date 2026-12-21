@@ -168,7 +168,7 @@ export class ProductsService {
       }
 
       return newProduct;
-    });
+    }, { maxWait: 10000, timeout: 20000 });
 
     const fullProduct = await this.findOne(product.id);
     await this.audit.log(userId, 'CREATE_PRODUCT', 'Product', product.id, null, fullProduct, ip);
@@ -258,7 +258,7 @@ export class ProductsService {
           productUnits: { include: { unit: true } },
         },
       });
-    });
+    }, { maxWait: 10000, timeout: 20000 });
 
     await this.audit.log(userId, 'UPDATE_PRODUCT', 'Product', id, oldProduct, updated, ip);
     return updated;
