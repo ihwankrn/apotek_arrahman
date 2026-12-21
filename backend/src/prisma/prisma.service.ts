@@ -13,6 +13,28 @@ export function normalizeDatabaseUrl(raw?: string): string | undefined {
   ) {
     value = value.slice(1, -1).trim();
   }
+
+  try {
+    const url = new URL(value);
+    if (url.hostname.includes('supabase.com') || url.hostname.includes('supabase.co')) {
+      if (url.port === '6543' && !url.searchParams.has('pgbouncer')) {
+        url.searchParams.set('pgbouncer', 'true');
+      }
+      if (!url.searchParams.has('connection_limit')) {
+        url.searchParams.set('connection_limit', '1');
+      }
+      if (!url.searchParams.has('sslmode')) {
+        url.searchParams.set('sslmode', 'require');
+      }
+      if (!url.searchParams.has('connect_timeout')) {
+        url.searchParams.set('connect_timeout', '15');
+      }
+      return url.toString();
+    }
+  } catch {
+    // Keep normalized string if URL parsing fails
+  }
+
   return value;
 }
 
@@ -31,7 +53,15 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
   }
 
   async onModuleInit() {
-    await this.$connect();
+    try {
+      await this.$connect();
+    } catch (error) {
+      if (process.env.VERCEL === '1') {
+        console.error('[PrismaService] Initial connect failed in Vercel:', error);
+        return;
+      }
+      throw error;
+    }
   }
 
   async onModuleDestroy() {
